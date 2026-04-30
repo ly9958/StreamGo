@@ -7,28 +7,21 @@ workflows:
         PROJECT_NAME: StreamGo
       xcode: latest
     scripts:
-      - name: Generate Xcode project
+      - name: Build unsigned .app from source
         script: |
-          chmod +x generate_xcodeproj.sh
-          zsh ./generate_xcodeproj.sh || true
-          exit 0
-      - name: Build unsigned .app
-        script: |
-          xcodebuild -project StreamGo.xcodeproj \
-            -scheme StreamGo \
+          # 不使用单独的项目生成脚本，直接用 xcodebuild 从源码构建
+          xcodebuild -scheme StreamGo \
             -sdk iphoneos \
             -configuration Release \
             -derivedDataPath build/DerivedData \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS="$(SWIFT_ACTIVE_COMPILATION_CONDITIONS) TROLLSTORE"
       - name: Package IPA
         script: |
           echo "=== Packaging IPA ==="
-          APP_PATH=$(find ~/Library/Developer/Xcode/DerivedData -name "${PROJECT_NAME}.app" -type d | head -1)
-          if [[ -z "$APP_PATH" ]]; then
-            APP_PATH=$(find build -name "${PROJECT_NAME}.app" -type d | head -1)
-          fi
+          APP_PATH=$(find build/DerivedData -name "${PROJECT_NAME}.app" -type d | head -1)
           if [[ -z "$APP_PATH" ]]; then
             echo "ERROR: Could not find ${PROJECT_NAME}.app"
             find build -name "*.app" -type d
