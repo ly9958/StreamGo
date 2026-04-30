@@ -1,100 +1,45 @@
-# ============================================================
-#  StreamGo — Codemagic CI/CD Configuration
-#  Unsigned IPA build for TrollStore installation.
-#  No Apple Developer account required. No code signing.
-# ============================================================
-
 workflows:
-  streamgo-ipa:
+  streamgo-unsigned-ipa:
     name: StreamGo IPA (TrollStore)
     max_build_duration: 60
-
-    # ── Trigger on every push and tag ──────────────────
-    triggering:
-      events:
-        - push
-        - tag
-      branch_patterns:
-        - pattern: '*'
-      tag_patterns:
-        - pattern: '*'
-
-    # ── Environment: latest macOS + Xcode, no signing ──
     environment:
-      xcode: latest
       vars:
         PROJECT_NAME: StreamGo
-        SCHEME_NAME: StreamGo
-
-    # ── Build Steps ────────────────────────────────────
+      xcode: latest
     scripts:
-      # Step 1 — Generate the Xcode project from source
       - name: Generate Xcode project
         script: |
-          echo "=== Generating Xcode project ==="
           chmod +x generate_xcodeproj.sh
-          bash generate_xcodeproj.sh
-          echo "=== Project generated ==="
-
-      # Step 2 — Build unsigned .app
+          ./generate_xcodeproj.sh
       - name: Build unsigned .app
         script: |
-          echo "=== Building ${PROJECT_NAME} (Unsigned) ==="
-
-          xcodebuild \
-            -project "${PROJECT_NAME}.xcodeproj" \
-            -scheme "${SCHEME_NAME}" \
+          xcodebuild -project StreamGo.xcodeproj \
+            -scheme StreamGo \
             -sdk iphoneos \
             -configuration Release \
             -derivedDataPath build/DerivedData \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO \
-            DEVELOPMENT_TEAM="" \
-            PROVISIONING_PROFILE_SPECIFIER="" \
-            build \
-            | xcpretty --color || xcodebuild \
-            -project "${PROJECT_NAME}.xcodeproj" \
-            -scheme "${SCHEME_NAME}" \
-            -sdk iphoneos \
-            -configuration Release \
-            -derivedDataPath build/DerivedData \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            DEVELOPMENT_TEAM="" \
-            build
-
-          echo "=== Build finished ==="
-
-      # Step 3 — Package .app into unsigned .ipa
-        - name: Package IPA
-    script: |
-      echo "=== Packaging IPA ==="
-
-      APP_PATH=$(find ~/Library/Developer/Xcode/DerivedData -name "${PROJECT_NAME}.app" -type d | head -1)
-
-      if [[ -z "$APP_PATH" ]]; then
-          APP_PATH=$(find build -name "${PROJECT_NAME}.app" -type d | head -1)
-      fi
-
-      if [[ -z "$APP_PATH" ]]; then
-          echo "ERROR: Could not find ${PROJECT_NAME}.app"
-          echo "Searching build directory for any .app:"
-          find build -name "*.app" -type d
-          exit 1
-      fi
-
-      echo "Found: ${APP_PATH}"
-
-      mkdir -p build/Payload
-      cp -R "${APP_PATH}" build/Payload/
-
-      cd build
-      zip -rq "${PROJECT_NAME}.ipa" Payload
-      cd ..
-
-      IPA_SIZE=$(du -sh "${PROJECT_NAME}.ipa" | cut -f1)
-      echo "=== IPA ready: build/${PROJECT_NAME}.ipa (${IPA_SIZE}) ==="
-    # ── Artifacts: keep the IPA for download ───────────
+            CODE_SIGNING_ALLOWED=NO
+      - name: Package IPA
+        script: |
+          echo "=== Packaging IPA ==="
+          APP_PATH=$(find ~/Library/Developer/Xcode/DerivedData -name "${PROJECT_NAME}.app" -type d | head -1)
+          if [[ -z "$APP_PATH" ]]; then
+            APP_PATH=$(find build -name "${PROJECT_NAME}.app" -type d | head -1)
+          fi
+          if [[ -z "$APP_PATH" ]]; then
+            echo "ERROR: Could not find ${PROJECT_NAME}.app"
+            find build -name "*.app" -type d
+            exit 1
+          fi
+          echo "Found: ${APP_PATH}"
+          mkdir -p build/Payload
+          cp -R "${APP_PATH}" build/Payload/
+          cd build
+          zip -rq "${PROJECT_NAME}.ipa" Payload
+          cd ..
+          IPA_SIZE=$(du -sh "${PROJECT_NAME}.ipa" | cut -f1)
+          echo "=== IPA ready: build/${PROJECT_NAME}.ipa (${IPA_SIZE}) ==="
     artifacts:
       - build/StreamGo.ipa
