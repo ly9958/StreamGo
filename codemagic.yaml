@@ -67,30 +67,34 @@ workflows:
           echo "=== Build finished ==="
 
       # Step 3 — Package .app into unsigned .ipa
-      - name: Package IPA
-        script: |
-          echo "=== Packaging IPA ==="
+        - name: Package IPA
+    script: |
+      echo "=== Packaging IPA ==="
 
-          APP_PATH=$(find build/DerivedData -name "${PROJECT_NAME}.app" -type d | head -1)
+      APP_PATH=$(find ~/Library/Developer/Xcode/DerivedData -name "${PROJECT_NAME}.app" -type d | head -1)
 
-          if [[ -z "$APP_PATH" ]]; then
-            echo "ERROR: Could not find ${PROJECT_NAME}.app"
-            find build/DerivedData -name "*.app" -type d
-            exit 1
-          fi
+      if [[ -z "$APP_PATH" ]]; then
+          APP_PATH=$(find build -name "${PROJECT_NAME}.app" -type d | head -1)
+      fi
 
-          echo "Found: ${APP_PATH}"
+      if [[ -z "$APP_PATH" ]]; then
+          echo "ERROR: Could not find ${PROJECT_NAME}.app"
+          echo "Searching build directory for any .app:"
+          find build -name "*.app" -type d
+          exit 1
+      fi
 
-          mkdir -p build/Payload
-          cp -R "${APP_PATH}" build/Payload/
+      echo "Found: ${APP_PATH}"
 
-          cd build
-          zip -rq "${PROJECT_NAME}.ipa" Payload
-          cd ..
+      mkdir -p build/Payload
+      cp -R "${APP_PATH}" build/Payload/
 
-          IPA_SIZE=$(du -sh "build/${PROJECT_NAME}.ipa" | cut -f1)
-          echo "=== IPA ready: build/${PROJECT_NAME}.ipa (${IPA_SIZE}) ==="
+      cd build
+      zip -rq "${PROJECT_NAME}.ipa" Payload
+      cd ..
 
+      IPA_SIZE=$(du -sh "${PROJECT_NAME}.ipa" | cut -f1)
+      echo "=== IPA ready: build/${PROJECT_NAME}.ipa (${IPA_SIZE}) ==="
     # ── Artifacts: keep the IPA for download ───────────
     artifacts:
       - build/StreamGo.ipa
