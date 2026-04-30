@@ -1,0 +1,44 @@
+# Xcode
+*.xcworkspace/xcuserdata
+*.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+*.xcuserstate
+*.xcuserdata
+Build/
+DerivedData/
+*.moved-aside
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+xcuserdata/
+
+# Build
+build/
+*.ipa
+*.app
+*.dSYM.zip
+*.dSYM
+
+# CocoaPods
+Pods/
+
+# macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Swift
+*.swiftpm/
+Package.resolved
+
+# IDE
+.idea/
+.vscode/
