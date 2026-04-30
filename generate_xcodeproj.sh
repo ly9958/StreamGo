@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env zsh
 # ============================================================
 #  StreamGo Xcode Project Generator
 #  Creates a valid .xcodeproj from the source directory.
